@@ -1,22 +1,23 @@
 const getComputerChoice = () => {
   return Math.floor(Math.random() * 3);
 };
+let humanScore = 0;
+let computerScore = 0;
+let winner = "";
 
-const getHumanChoice = () => {
-  let userChoice = prompt("Rock, Paper, Scissors?");
+const enablePlayButton = (enable) => {
+  const buttons = document.querySelectorAll("#play");
 
-  return userChoice;
+  buttons.forEach((btn) => {
+    btn.disabled = enable;
+  });
 };
 
-const playRound = (humanChoice, computerChoice) => {
+const playRound = (hc) => {
+  enablePlayButton(false);
+  const humanChoice = hc;
+  const computerChoice = getComputerChoice();
   let hChoiceLower = humanChoice.toLowerCase();
-
-  if (
-    hChoiceLower !== "rock" &&
-    hChoiceLower !== "paper" &&
-    hChoiceLower !== "scissors"
-  )
-    return;
 
   let cChoice;
   switch (computerChoice) {
@@ -33,6 +34,7 @@ const playRound = (humanChoice, computerChoice) => {
       cChoice = "rock";
       break;
   }
+
   console.log("Computer Choice: " + cChoice);
   console.log("Human Choice: " + hChoiceLower);
 
@@ -53,42 +55,70 @@ const playRound = (humanChoice, computerChoice) => {
   } else {
     winner = null;
   }
+  const info = document.querySelector(".results > .info");
+  const hscore = document.querySelector(".human");
+  const cscore = document.querySelector(".machine");
 
-  return winner;
-};
+  if (winner === undefined) {
+    console.log("Sorry, winner isn't defined");
+  }
+  if (winner == "human") {
+    humanScore++;
+    console.log("Human Wins the round!");
+    info.textContent = "Human wins the round!";
+    hscore.textContent = humanScore;
+  } else if (winner === "computer") {
+    computerScore++;
+    console.log("Computer Wins!");
+    info.textContent = "Machine wins the round!";
+    cscore.textContent = computerScore;
+  } else {
+    console.log("It's a tie!");
+    info.textContent = "It's a tie!";
+  }
+  console.log(
+    "Current Score: " +
+      "Human: " +
+      humanScore +
+      "  :  " +
+      " Computer: " +
+      computerScore
+  );
 
-const playGame = () => {
-  let humanScore = 0;
-  let computerScore = 0;
+  if (humanScore === 5 || computerScore === 5) {
+    //set Score;
+    const w = humanScore === 5 ? "Human" : "Computer";
 
-  let i = 0;
-  while (i < 5) {
-    const humanSelection = getHumanChoice();
-    const computerSelection = getComputerChoice();
-    const winner = playRound(humanSelection, computerSelection);
-    if (winner === undefined) {
-      console.log("Sorry, winner isn't defined");
-      continue;
-    }
-    if (winner == "human") {
-      humanScore++;
-      console.log("Human Wins!");
-    } else if (winner === "computer") {
-      computerScore++;
-      console.log("Computer Wins!");
-    } else {
-      console.log("It's a tie!");
-    }
-    console.log(
-      "Current Score: " +
-        "Human: " +
-        humanScore +
-        "  :  " +
-        " Computer: " +
-        computerScore
-    );
-    i++;
+    enablePlayButton(true);
+
+    const res = document.querySelector(".results");
+    const winnerAnnounce = document.createElement("div");
+    winnerAnnounce.textContent = `Winner is: ${w}`;
+    res.appendChild(winnerAnnounce);
+
+    const playAgainBtn = document.createElement("button");
+    playAgainBtn.style.width = 300;
+    playAgainBtn.style.background = "#F7CAC9";
+    playAgainBtn.textContent = "Replay!";
+    res.appendChild(playAgainBtn);
+
+    playAgainBtn.addEventListener("click", function () {
+      playAgainBtn.remove();
+      info.textContent = "";
+      winnerAnnounce.textContent = "";
+      hscore.textContent = 0;
+      cscore.textContent = 0;
+      humanScore = 0;
+      computerScore = 0;
+      playRound();
+    });
   }
 };
 
-playGame();
+const buttons = document.querySelectorAll("button");
+
+buttons.forEach((btn) => {
+  btn.addEventListener("click", function () {
+    playRound(btn.className);
+  });
+});
